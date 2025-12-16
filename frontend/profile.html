@@ -18,8 +18,9 @@
 <script>
 window.onload = () => {
     const id = localStorage.getItem('customerId');
+    const password = localStorage.getItem('customerPassword');
     
-    fetch(`/api/profile?id=${id}`)
+    fetch(`/api/profile?id=${id}&password=${password}`)
         .then(res => res.json())
         .then(customer => {
             if (customer) {
@@ -42,6 +43,7 @@ window.onload = () => {
 
 function logout() {
     localStorage.removeItem('customerId');
+    localStorage.removeItem('customerPassword');
     window.location.href = 'login.html';
 }
 </script>

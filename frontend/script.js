@@ -6,75 +6,127 @@ const API_ENDPOINTS = {
     PROFILE: '/api/profile',
     PRODUCT: '/api/product',
     ADMIN_QUEUE: '/api/admin/deliveryQueue',
-    ADMIN_PROCESS: '/api/admin/processOrder'
+    ADMIN_PROCESS: '/api/admin/processOrder',
+    PROVIDERS: '/api/providers'
 };
 
-// Login / Sign up function
-async function login() {
+async function handleRegistration() {
     const id = document.getElementById("id").value;
     const name = document.getElementById("name").value;
     const phone = document.getElementById("phone").value;
     const address = document.getElementById("address").value;
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirm_password").value;
 
-    if (!id) {
-        alert("Customer ID is required.");
+    if (!id || !name || !phone || !address || !password || !confirmPassword) {
+        alert("Please fill in all fields.");
         return;
     }
 
-    // If name, phone, and address are provided, it's a registration attempt
-    if (name && phone && address) {
-        try {
-            const response = await fetch(API_ENDPOINTS.REGISTER, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    id: parseInt(id),
-                    name: name,
-                    phone: phone,
-                    address: address
-                })
-            });
+    if (password !== confirmPassword) {
+        alert("Passwords do not match!");
+        return;
+    }
 
-            const data = await response.json();
+    try {
+        const response = await fetch(API_ENDPOINTS.REGISTER, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id: parseInt(id),
+                name: name,
+                phone: phone,
+                address: address,
+                password: password,
+                confirmPassword: confirmPassword
+            })
+        });
 
-            if (response.ok && data.success) {
-                alert("Registration successful! Redirecting to profile.");
-                localStorage.setItem("currentCustomerId", id);
-                window.location.href = "profile.html";
-            } else {
-                alert(`Registration failed: ${data.message || 'Unknown error'}`);
-            }
-        } catch (error) {
-            console.error('Error during registration:', error);
-            alert('An error occurred. Please try again.');
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+            alert("Registration successful! Please login.");
+            window.location.href = "login.html";
+        } else {
+            alert(`Registration failed: ${data.message || 'Unknown error'}`);
         }
-    } else {
-        // Otherwise, it's a login attempt
-        try {
-            const response = await fetch(API_ENDPOINTS.LOGIN, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: parseInt(id) })
-            });
-
-            const data = await response.json();
-
-            if (response.ok && data.exists) {
-                localStorage.setItem("customerId", id);
-                window.location.href = "profile.html";
-            } else {
-                alert("Login failed: Customer ID not found. Please fill in all fields to register.");
-            }
-        } catch (error) {
-            console.error('Error during login:', error);
-            alert('An error occurred. Please try again.');
-        }
+    } catch (error) {
+        console.error('Error during registration:', error);
+        alert('An error occurred. Please try again.');
     }
 }
+
+// Login / Sign up function
+// async function login() {
+//     const id = document.getElementById("id").value;
+//     const name = document.getElementById("name").value;
+//     const phone = document.getElementById("phone").value;
+//     const address = document.getElementById("address").value;
+//     const password = document.getElementById("password").value;
+//     const confirmPassword = document.getElementById("confirm_password").value;
+
+//     if (!id) {
+//         alert("Customer ID is required.");
+//         return;
+//     }
+
+//     // If name, phone, and address are provided, it's a registration attempt
+//     if (name && phone && address && password && confirmPassword) {
+//         try {
+//             const response = await fetch(API_ENDPOINTS.REGISTER, {
+//                 method: 'POST',
+//                 headers: { 'Content-Type': 'application/json' },
+//                 body: JSON.stringify({
+//                     id: parseInt(id),
+//                     name: name,
+//                     phone: phone,
+//                     address: address,
+//                     password: password,
+//                     confirmPassword: confirmPassword
+//                 })
+//             });
+
+//             const data = await response.json();
+
+//             if (response.ok && data.success) {
+//                 alert("Registration successful! Redirecting to profile.");
+//                 localStorage.setItem("currentCustomerId", id);
+//                 window.location.href = "profile.html";
+//             } else {
+//                 alert(`Registration failed: ${data.message || 'Unknown error'}`);
+//             }
+//         } catch (error) {
+//             console.error('Error during registration:', error);
+//             alert('An error occurred. Please try again.');
+//         }
+//     } else {
+//         // Otherwise, it's a login attempt
+//         try {
+//             const response = await fetch(API_ENDPOINTS.LOGIN, {
+//                 method: 'POST',
+//                 headers: { 'Content-Type': 'application/json' },
+//                 body: JSON.stringify({ id: parseInt(id) })
+//             });
+
+//             const data = await response.json();
+
+//             if (response.ok && data.exists) {
+//                 localStorage.setItem("customerId", id);
+//                 window.location.href = "profile.html";
+//             } else {
+//                 alert("Login failed: Customer ID not found. Please fill in all fields to register.");
+//             }
+//         } catch (error) {
+//             console.error('Error during login:', error);
+//             alert('An error occurred. Please try again.');
+//         }
+//     }
+// }
 
 // Load profile data
 async function loadProfile() {
     const customerId = localStorage.getItem("customerId");
+    const password = localStorage.getItem("customerPassword");
 
     if (!customerId) {
         window.location.href = "login.html";
@@ -82,7 +134,7 @@ async function loadProfile() {
     }
 
     try {
-        const response = await fetch(`${API_ENDPOINTS.PROFILE}?id=${customerId}`);
+        const response = await fetch(`${API_ENDPOINTS.PROFILE}?id=${customerId}&password=${password}`);
         if (response.ok) {
             const customer = await response.json();
             document.getElementById("profile").innerHTML = `

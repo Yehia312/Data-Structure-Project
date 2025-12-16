@@ -15,7 +15,7 @@ private:
 public:
     Customer_Accounts();
 
-    bool searchID(int id);
+    bool searchID(int id, string password);
     void addCustomer(customer c);
     customer getCustomer(int id);
 };

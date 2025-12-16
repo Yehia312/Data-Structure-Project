@@ -254,28 +254,28 @@
             <i class="fas fa-utensils"></i>
             <h2>Food</h2>
             <p class="category-desc">Fresh and delicious meals</p>
-            <a href="product.html?category=food" class="btn">Browse Food</a>
+            <a href="providers.html?category=Food" class="btn">Browse Food</a>
         </div>
         
         <div class="category">
             <i class="fas fa-pills"></i>
             <h2>Pharmacy</h2>
             <p class="category-desc">Healthcare and wellness products</p>
-            <a href="product.html?category=pharmacy" class="btn">Browse Pharmacy</a>
+            <a href="providers.html?category=Pharmacy" class="btn">Browse Pharmacy</a>
         </div>
         
         <div class="category">
             <i class="fas fa-laptop"></i>
             <h2>Electronics</h2>
             <p class="category-desc">Latest tech and gadgets</p>
-            <a href="product.html?category=electronics" class="btn">Browse Electronics</a>
+            <a href="providers.html?category=Electronics" class="btn">Browse Electronics</a>
         </div>
         
         <div class="category">
             <i class="fas fa-pencil-alt"></i>
             <h2>Stationary</h2>
             <p class="category-desc">Office and school supplies</p>
-            <a href="product.html?category=stationary" class="btn">Browse Stationary</a>
+            <a href="providers.html?category=Stationary" class="btn">Browse Stationary</a>
         </div>
     </div>
 
@@ -294,6 +294,7 @@
     // Fetch and display customer name when the page loads
     document.addEventListener('DOMContentLoaded', async function() {
         const customerId = localStorage.getItem('customerId');
+        const password = localStorage.getItem('customerPassword');
         const customerNameElement = document.getElementById('customerName');
         
         if (!customerId) {
@@ -304,7 +305,7 @@
 
         try {
             // Fetch customer data from the profile API
-            const response = await fetch(`/api/profile?id=${customerId}`);
+            const response = await fetch(`/api/profile?id=${customerId}&password=${password}`);
             if (!response.ok) {
                 throw new Error('Failed to fetch profile');
             }

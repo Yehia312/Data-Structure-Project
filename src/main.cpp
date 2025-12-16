@@ -47,14 +47,47 @@ int main() {
         try {
             json j = json::parse(req.body);
             int id = j["id"];
+            string password = j["password"];
 
-            bool exists = customerServer.login(id);
+            bool exists = customerServer.login(id, password);
 
             json response = { {"exists", exists} };
             res.set_content(response.dump(), "application/json");
         } catch (...) {
             res.status = 400;
             res.set_content("Invalid JSON", "text/plain");
+        }
+    });
+
+    // API: Admin Login
+    svr.Post("/api/admin/login", [&](const httplib::Request& req, httplib::Response& res) {
+        try {
+            json j = json::parse(req.body);
+            std::string username = j["username"];
+            std::string password = j["password"];
+
+            bool success = customerServer.loginProvider(username, password);
+
+            json response = { {"success", success} };
+            res.set_content(response.dump(), "application/json");
+        } catch (...) {
+            res.status = 400;
+            res.set_content("Invalid JSON", "text/plain");
+        }
+    });
+
+    // API: Get Providers by Category
+    svr.Get("/api/providers", [&](const httplib::Request& req, httplib::Response& res) {
+        if (req.has_param("category")) {
+            string category = req.get_param_value("category");
+            vector<Provider> providers = customerServer.getProvidersByCategory(category);
+            
+            json providerArray = json::array();
+            for (const auto& p : providers) {
+                providerArray.push_back({ {"name", p.name}, {"image", p.image} });
+            }
+            json response = { {"success", true}, {"providers", providerArray} };
+            res.set_content(response.dump(), "application/json");
         }
     });
 
@@ -66,15 +99,24 @@ int main() {
             std::string name = j["name"];
             std::string phone = j["phone"];
             std::string address = j["address"];
+            std::string password = j["password"];
+            std::string confirmPassword = j["confirmPassword"];
             
-            if (customerServer.login(id)) {
+            if (customerServer.idExists(id)) {
                 res.status = 400;
                 json err = { {"success", false}, {"message", "ID already exists"} };
                 res.set_content(err.dump(), "application/json");
                 return;
             }
+
+            if (password != confirmPassword) {
+                res.status = 400;
+                json err = { {"success", false}, {"message", "Passwords do not match"} };
+                res.set_content(err.dump(), "application/json");
+                return;
+            }
             
-            customer newCust = customerServer.registerCustomer(id, name, phone, address);
+            customer newCust = customerServer.registerCustomer(id, name, phone, address, password);
             
             json custJson;
             custJson["id"] = newCust.get_ID();
@@ -161,8 +203,9 @@ svr.Get("/api/product", [&](const httplib::Request& req, httplib::Response& res)
         }
 
         int id = std::stoi(req.get_param_value("id"));
+        string password = req.get_param_value("password");
 
-        if (!customerServer.login(id)) {
+        if (!customerServer.login(id,password)) {
             res.status = 404;
             res.set_content("Customer not found", "text/plain");
             return;
@@ -392,6 +435,8 @@ svr.Get("/api/product", [&](const httplib::Request& req, httplib::Response& res)
     });
 
     std::cout << "Server started! Open http://localhost:9090/login.html in your browser\n";
-    
+
+    // This line starts the server and blocks, waiting for connections.
+    svr.listen("0.0.0.0", 9090);
     return 0;
 }

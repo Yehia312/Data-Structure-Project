@@ -4,10 +4,10 @@ Customer_Accounts::Customer_Accounts() {
     head = nullptr;
 }
 
-bool Customer_Accounts::searchID(int id) {
+bool Customer_Accounts::searchID(int id, string password) {
     Node* temp = head;
     while (temp != nullptr) {
-        if (temp->data.get_ID() == id)
+        if (temp->data.get_ID() == id && temp->data.get_Password() == password)
             return true;
         temp = temp->next;
     }
